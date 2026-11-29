@@ -148,21 +148,19 @@ var SEED="";
 var DEMO="https://zhenyadrahun-create.github.io/sto-outreach/sites/dental-demo.html",SITES="https://zhenyadrahun-create.github.io/sto-outreach/sites/";
 var DEF_TPL={
  uk:{
-  audit:["Добрий день! Це {me}. Переглянув сайт {name}: {issues}. Зробив для вас сучасний варіант із онлайн-записом, подивіться:\n\n{link}"],
-  first:["Добрий день! Це {me}. Знайшов {name} в інтернеті, але не побачив сайту з онлайн-записом. Зробив для вас приклад, подивіться: {link}","Вітаю! Мене звати {me}. Для {name} підготував приклад сайту з онлайн-записом пацієнтів: {link}\n\nЯкщо цікаво, підлаштую під вашу клініку.","Добрий день! Я розробляю сайти для клінік. Для {name} зробив приклад сторінки із записом онлайн: {link}\n\nМожу коротко розповісти, як це працює?"],
-  site:["Добрий день! Це {me}. Для {name} зробив приклад сайту з онлайн-записом: {link}\n\nПодивіться, будь ласка, коли буде хвилинка."],
-  video:["Добрий день! Це {me}. Для {name} зробив приклад сайту з онлайн-записом: {link}\n\nПодивіться, будь ласка, коли буде хвилинка."],
-  follow:["Добрий день! Це {me}, нагадаю про приклад сайту для {name}: {link}\n\nЯкщо не на часі, скажіть, і я не турбуватиму.","Вітаю! Чи встигли подивитись приклад для {name}? {link}\n\nІз радістю відповім на запитання."],
-  final:["Не буду набридати. Якщо сайт для {name} стане актуальним, мій номер у вас є. Гарного тижня!"],
-  price:["Сайт із онлайн-записом: {price} грн одноразово, без щомісячної плати. Адресу, ціни та фото підлаштовую під вашу клініку. Оплата після того, як ви затвердите готовий сайт."]},
+  audit:["Добрий день! Це {me}. Зайшов на ваш сайт із телефона: {issues}. Через це частина пацієнтів може не дійти до запису.\n\nЯ підготував для вас оновлений приклад з онлайн-записом. Надіслати посилання? Достатньо відповісти «так»."],
+  first:["Добрий день! Мене звати {me}. Побачив вашу клініку в інтернеті, але сайту з онлайн-записом не знайшов. Зараз пацієнти все частіше обирають ту клініку, де можна записатися за хвилину, без дзвінка.\n\nЯ зробив для вас невеликий приклад такої сторінки. Можна надіслати посилання? Достатньо відповісти «так».","Добрий день! Це {me}. Підкажіть, будь ласка, з ким у клініці можна обговорити запис пацієнтів онлайн? Я підготував невеликий приклад сторінки для вашої клініки і хотів би показати тому, хто ухвалює такі рішення.","Добрий день! Це {me}. Підготував для вашої клініки приклад сторінки, де пацієнт обирає день і час та записується без дзвінка. Це займе у вас хвилину. Надіслати посилання?"],
+  yes:["Дякую! Ось приклад для вашої клініки:\n\n{link}\n\nЦе демо: я підставив ваші назву та контакти, а фото, послуги та ціни замінимо на ваші. Подивіться, будь ласка, з телефона: там запис виглядає найкраще.\n\nЩо б ви хотіли змінити або додати?"],
+  follow:["Добрий день! Це {me}. Повертаюся до свого повідомлення: чи можу надіслати приклад сайту із записом онлайн? Якщо не на часі, скажіть, і я більше не турбуватиму.","Добрий день! Не хочу набридати: підготував приклад сайту для вашої клініки. Надіслати посилання? Достатньо одного слова «так»."],
+  final:["Не буду більше писати. Якщо сайт для клініки стане актуальним, мій номер у вас є. Гарного дня!"],
+  price:["Сайт із онлайн-записом, адаптований під телефон, з вашими фото, послугами та цінами: {price} грн одноразово. Готую за 3-5 днів. Оплата після того, як ви затвердите готовий сайт. Домен і хостинг оплачуються окремо, допоможу їх підібрати.\n\nМожу спершу зробити чернетку з вашими фото, щоб ви побачили результат."]},
  ru:{
-  audit:["Добрый день! Это {me}. Посмотрел сайт {name}: {issues}. Сделал для вас современный вариант с онлайн-записью, посмотрите:\n\n{link}"],
-  first:["Добрый день! Это {me}. Нашёл {name} в интернете, но не увидел сайта с онлайн-записью. Сделал для вас пример, посмотрите: {link}","Здравствуйте! Меня зовут {me}. Для {name} подготовил пример сайта с онлайн-записью пациентов: {link}\n\nЕсли интересно, подстрою под вашу клинику.","Добрый день! Я делаю сайты для клиник. Для {name} сделал пример страницы с записью онлайн: {link}\n\nМогу коротко рассказать, как это работает?"],
-  site:["Добрый день! Это {me}. Для {name} сделал пример сайта с онлайн-записью: {link}\n\nПосмотрите, пожалуйста, когда будет минутка."],
-  video:["Добрый день! Это {me}. Для {name} сделал пример сайта с онлайн-записью: {link}\n\nПосмотрите, пожалуйста, когда будет минутка."],
-  follow:["Добрый день! Это {me}, напомню о примере сайта для {name}: {link}\n\nЕсли не ко времени, скажите, и я не буду беспокоить.","Здравствуйте! Успели посмотреть пример для {name}? {link}\n\nС радостью отвечу на вопросы."],
-  final:["Не буду надоедать. Если сайт для {name} станет актуален, мой номер у вас есть. Хорошей недели!"],
-  price:["Сайт с онлайн-записью: {price} грн единоразово, без ежемесячной платы. Адрес, цены и фото подстрою под вашу клинику. Оплата после того, как вы утвердите готовый сайт."]}
+  audit:["Добрый день! Это {me}. Зашёл на ваш сайт с телефона: {issues}. Из-за этого часть пациентов может не дойти до записи.\n\nЯ подготовил для вас обновлённый пример с онлайн-записью. Прислать ссылку? Достаточно ответить «да»."],
+  first:["Добрый день! Меня зовут {me}. Увидел вашу клинику в интернете, но сайта с онлайн-записью не нашёл. Сейчас пациенты всё чаще выбирают клинику, где можно записаться за минуту, без звонка.\n\nЯ сделал для вас небольшой пример такой страницы. Можно прислать ссылку? Достаточно ответить «да».","Добрый день! Это {me}. Подскажите, пожалуйста, с кем в клинике можно обсудить онлайн-запись пациентов? Я подготовил небольшой пример страницы для вашей клиники и хотел бы показать тому, кто принимает такие решения.","Добрый день! Это {me}. Подготовил для вашей клиники пример страницы, где пациент выбирает день и время и записывается без звонка. Это займёт минуту. Прислать ссылку?"],
+  yes:["Спасибо! Вот пример для вашей клиники:\n\n{link}\n\nЭто демо: я подставил ваши название и контакты, а фото, услуги и цены заменим на ваши. Посмотрите, пожалуйста, с телефона: там запись выглядит лучше всего.\n\nЧто бы вы хотели изменить или добавить?"],
+  follow:["Добрый день! Это {me}. Возвращаюсь к своему сообщению: можно прислать пример сайта с записью онлайн? Если не ко времени, скажите, и я больше не буду беспокоить.","Добрый день! Не хочу надоедать: подготовил пример сайта для вашей клиники. Прислать ссылку? Достаточно одного слова «да»."],
+  final:["Больше не буду писать. Если сайт для клиники станет актуален, мой номер у вас есть. Хорошего дня!"],
+  price:["Сайт с онлайн-записью, адаптированный под телефон, с вашими фото, услугами и ценами: {price} грн единоразово. Готовлю за 3-5 дней. Оплата после того, как вы утвердите готовый сайт. Домен и хостинг оплачиваются отдельно, помогу их подобрать.\n\nМогу сначала сделать черновик с вашими фото, чтобы вы увидели результат."]}
 };
 var ST={new:"Новый",written:"Написано",replied:"Ответил",shown:"Показано",client:"Клиент",declined:"Отказ",nomsg:"Нет мессенджера"};
 var DST={talk:"Обсуждение",work:"В работе",done:"Сдано",paid:"Оплачено"};
@@ -171,7 +169,7 @@ var S=load();
 function load(){var s=null;try{s=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
  if(!s||!s.contacts){s={contacts:[],deals:[],money:[],tpl:JSON.parse(JSON.stringify(DEF_TPL)),set:{goal:50,lang:"uk",me:"Женя",price:4000}};importCsv(SEED,s)}
  s.set=s.set||{};s.set.goal=s.set.goal||50;s.set.lang=s.set.lang||"uk";s.set.me=s.set.me||"Женя";s.set.price=s.set.price||4000;
- if(s.tplv!==4){s.tpl=JSON.parse(JSON.stringify(DEF_TPL));s.tplv=4;s.set.goal=20}else s.tpl=s.tpl||JSON.parse(JSON.stringify(DEF_TPL));s.deals=s.deals||[];s.money=s.money||[];s.log=s.log||{};return s}
+ if(s.tplv!==7){s.tpl=JSON.parse(JSON.stringify(DEF_TPL));s.tplv=7;s.set.goal=20}else s.tpl=s.tpl||JSON.parse(JSON.stringify(DEF_TPL));s.deals=s.deals||[];s.money=s.money||[];s.log=s.log||{};return s}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -182,17 +180,39 @@ function fmt(n){return Math.round(n).toLocaleString("uk-UA").replace(/ /g," ")}
 function fmtPhone(p){var d=digits(p);if(!d)return"без телефону";return d.length===12?"+"+d.slice(0,2)+" "+d.slice(2,5)+" "+d.slice(5,8)+" "+d.slice(8,10)+" "+d.slice(10):"+"+d}
 /* ---- імпорт CSV: name;phone;address;city;type ---- */
 function kfor(c){return c.phone?c.phone.slice(-9):"u:"+(c.slug||c.name)}
-function importCsv(text,s){s=s||S;var have={};s.contacts.forEach(function(c){have[kfor(c)]=c});var n=0;
- String(text).split(/\r?\n/).forEach(function(line){var p=line.split(";");if(p.length<2)return;var ph=digits(p[1]);if(ph.length<9)ph="";if(ph.length===10)ph="38"+ph;
-  var c={name:(p[0]||"").trim(),phone:ph,address:(p[2]||"").trim(),city:(p[3]||"").trim(),slug:(p[5]||"").trim(),social:(p[6]||"").trim(),email:(p[7]||"").trim(),site:(p[8]||"").trim(),audit:(p[9]||"").trim()};
-  if(!c.name||c.name==="name"||(!ph&&!c.social&&!c.email))return;var k=kfor(c);
-  if(have[k]){var h=have[k];["slug","social","email","site","audit"].forEach(function(f){if(c[f]&&!h[f])h[f]=c[f]});return}
-  c.id=uid();c.status="new";c.stage=0;c.t={};c.note="";c.added=Date.now();have[k]=c;s.contacts.push(c);n++});return n}
+function k2for(c){return c.address?(c.name+"|"+c.city+"|"+c.address).toLowerCase():""}
+function loose(line){var em=(line.match(/[\w.+-]+@[\w-]+\.[\w.-]+/)||[""])[0],m1=line.match(/instagram\.com\/([\w.]+)/i)||line.match(/(?:^|\s)@([\w.]{3,30})/),ig=m1?m1[1]:"";
+ var pm=line.match(/(?:\+?38)?[\s(.-]*0\d{2}[\s).-]*\d{3}[\s.-]*\d{2}[\s.-]*\d{2}/),ph=pm?pm[0]:"";if(!em&&!ig&&!ph)return null;
+ var name=line.replace(em,"").replace(ph,"").replace(/https?:\/\/\S+/g,"").replace(/(?:^|\s)@[\w.]{3,30}/,"").replace(/[\s·|,;:–—-]+$/,"").replace(/^[\s·|,;:–—-]+/,"").trim();
+ return[name||"Клініка",ph,"","","dental","",ig?"https://instagram.com/"+ig:"",em,"",""]}
+function csvRows(t){var r=[],row=[],f="",q=false,i=0,d=(t.split("\n")[0].split(";").length>t.split("\n")[0].split(",").length)?";":",";
+ for(;i<t.length;i++){var ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}else if(ch==='"')q=true;else if(ch===d){row.push(f);f=""}else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&t[i+1]==="\n")i++;row.push(f);f="";if(row.length>1||row[0])r.push(row);row=[]}else f+=ch}
+ row.push(f);if(row.length>1||row[0])r.push(row);return r}
+function fromExport(text){var t=String(text).trim(),items=null;
+ if(t[0]==="["||t[0]==="{"){try{var j=JSON.parse(t);items=Array.isArray(j)?j:(j.items||j.data||[j])}catch(e){return null}}
+ else{var rs=csvRows(t);if(rs.length<2)return null;var h=rs[0].map(function(x){return x.trim().toLowerCase()});
+  if(!(h.indexOf("title")>-1||h.indexOf("name")>-1)||!(h.indexOf("phone")>-1||h.indexOf("website")>-1||h.indexOf("phoneunformatted")>-1||h.indexOf("emails/0")>-1||h.indexOf("email")>-1))return null;
+  items=rs.slice(1).map(function(r){var o={};h.forEach(function(k,x){o[k]=r[x]});return o})}
+ function g(o,keys){for(var k=0;k<keys.length;k++){var v=o[keys[k]];if(Array.isArray(v))v=v[0];if(typeof v==="number")v=String(v);if(v&&typeof v==="string"&&v.trim())return v.trim()}return""}
+ return items.map(function(o){o=o||{};var lo={};Object.keys(o).forEach(function(k){lo[k.toLowerCase()]=o[k]});
+  var site=g(lo,["website","site","web"]),soc=g(lo,["instagrams/0","instagram","instagrams","facebooks/0","facebook","facebooks","telegrams/0","telegram"]);
+  if(/instagram|facebook|t\.me|taplink|linktr/.test(site)){if(!soc)soc=site;site=""}
+  return[g(lo,["title","name","companyname"]),g(lo,["phone","phoneunformatted","phones/0","phones","phonenumber"]),g(lo,["address","street","fulladdress"]),g(lo,["city"]),"dental","",soc,g(lo,["emails/0","email","emails"]),site,"",g(lo,["reviewscount","reviews","user_ratings_total"]),g(lo,["totalscore","rating"])]})}
+function importCsv(text,s,dc){s=s||S;var have={},have2={};s.contacts.forEach(function(c){have[kfor(c)]=c;var k=k2for(c);if(k)have2[k]=c});var n=0;
+ function add(p){var ph=digits(p[1]);if(ph.length<9)ph="";if(ph.length===10)ph="38"+ph;
+  var c={name:(p[0]||"").trim(),phone:ph,address:(p[2]||"").trim(),city:(p[3]||dc||"").trim(),slug:(p[5]||"").trim(),social:(p[6]||"").trim(),email:(p[7]||"").trim(),site:(p[8]||"").trim(),audit:(p[9]||"").trim(),rev:(p[10]!==undefined&&p[10]!==""&&!isNaN(parseInt(p[10],10)))?parseInt(p[10],10):null};
+  if(!c.name||c.name==="name"||(!ph&&!c.social&&!c.email))return;var k=kfor(c),k2=k2for(c),h=have[k]||(k2&&have2[k2]);
+  if(!h&&c.email){s.contacts.some(function(x){if(x.email&&x.email===c.email){h=x;return true}})}
+  if(!h&&c.social){s.contacts.some(function(x){if(x.social&&x.social===c.social){h=x;return true}})}
+  if(h){["slug","social","email","site","audit"].forEach(function(f){if(c[f]&&!h[f])h[f]=c[f]});if(c.rev!=null&&h.rev==null)h.rev=c.rev;return}
+  c.id=uid();c.status="new";c.stage=0;c.t={};c.note="";c.added=Date.now();have[k]=c;if(k2)have2[k2]=c;s.contacts.push(c);n++}
+ var ex=fromExport(text);if(ex){ex.forEach(add);return n}
+ String(text).split(/\r?\n/).forEach(function(line){if(!line.trim())return;var p=line.split(";");if(p.length<2){p=loose(line);if(!p)return}add(p)});return n}
 /* ---- тексти ---- */
 function tpls(kind){var L=S.set.lang;return((S.tpl[L]||DEF_TPL[L])[kind]||[""])}
 function fill(t,c){var L=!c?DEMO:c.slug?SITES+c.slug+".html":DEMO+"?n="+encodeURIComponent(c.name)+"&city="+encodeURIComponent(c.city||"")+"&tel="+encodeURIComponent("+"+c.phone)+(c.address?"&addr="+encodeURIComponent(c.address):"");return String(t).replace(/\{link\}/g,L).replace(/\{name\}/g,c?c.name:"").replace(/\{issues\}/g,c&&c.audit?c.audit:"є що покращити").replace(/\{me\}/g,S.set.me).replace(/\{price\}/g,S.set.price)}
 function kindOf(c){if(c.stage===0)return"first";if(c.stage===1)return"follow";return"final"}
-var KL={first:"Первое",follow:"Напомнить",final:"Последнее",price:"Цена"};
+var KL={first:"Первое",yes:"После «да»",follow:"Напомнить",final:"Последнее",price:"Цена"};
 var kindSel={};
 function dueNow(c){if(["replied","shown","client","declined","nomsg"].indexOf(c.status)>-1)return false;
  if(c.stage===1&&c.t[1]&&Date.now()-c.t[1]>=2*DAY)return true;if(c.stage===2&&c.t[2]&&Date.now()-c.t[2]>=3*DAY)return true;return false}
@@ -205,13 +225,13 @@ var tt;function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");
 function chanLinks(c,text){var p=digits(c.phone),cp='data-copy="'+esc(text)+'"',h='<div class="chan">';
  if(p)h+='<a class="btn" '+cp+' target="_blank" rel="noopener noreferrer" href="https://wa.me/'+p+'?text='+encodeURIComponent(text)+'">WhatsApp</a><a class="btn" '+cp+' href="viber://chat?number=%2B'+p+'">Viber</a><a class="btn" '+cp+' target="_blank" rel="noopener noreferrer" href="https://t.me/+'+p+'">Telegram</a>';
  if(c.social)h+='<a class="btn" '+cp+' target="_blank" rel="noopener noreferrer" href="'+esc(c.social)+'">'+(/instagram/.test(c.social)?"Instagram":/facebook/.test(c.social)?"Facebook":"Соцмережа")+'</a>';
- if(c.email)h+='<a class="btn" '+cp+' href="mailto:'+esc(c.email)+'?subject='+encodeURIComponent("Сайт для "+c.name)+'&body='+encodeURIComponent(text)+'">Email</a>';
+ if(c.email)h+='<a class="btn" '+cp+' href="mailto:'+esc(c.email)+'?subject='+encodeURIComponent("Приклад сайту для вашої клініки")+'&body='+encodeURIComponent(text)+'">Email</a>';
  if(c.site)h+='<a class="btn" '+cp+' target="_blank" rel="noopener noreferrer" href="'+esc(c.site)+'">Сайт клініки</a>';
  return h+'</div>'}
 document.addEventListener("click",function(e){var a=e.target.closest("[data-copy]");if(a){copy(a.getAttribute("data-copy")).then(function(){toast("Текст скопирован. Вставьте в чат")})}});
 /* ---- навігація ---- */
 var TABS=[["today","Сегодня",'<path d="M4 13l8-9 8 9M6 11v9h12v-9"/>'],["contacts","Контакты",'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 3-6 6-6s6 2.5 6 6M17 5.5a3.5 3.5 0 0 1 0 6M21 20c0-2.5-1.5-4.5-3.5-5.3"/>'],["deals","Клиенты",'<rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>'],["money","Деньги",'<path d="M4 18V9m6 9V5m6 13v-7m4 7H3"/>'],["texts","Тексты",'<path d="M5 5h14v11H9l-4 3z"/>']];
-var tab="today",filter="all",q="",cityF="",sortF="new",addrF=false,siteF=false,limit=60;
+var tab="today",filter="all",q="",cityF="",sortF="prio",addrF=false,siteF=false,nsF=false,limit=60;
 function nav(){$("nav").innerHTML=TABS.map(function(t){return'<button type="button" data-tab="'+t[0]+'"'+(t[0]===tab?' aria-current="page"':"")+'><svg viewBox="0 0 24 24" aria-hidden="true">'+t[2]+'</svg>'+t[1]+'</button>'}).join("")}
 $("nav").addEventListener("click",function(e){var b=e.target.closest("[data-tab]");if(!b)return;tab=b.dataset.tab;window.scrollTo(0,0);render()});
 function brand(){return'<div class="brandbar"><div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10"/><path d="M12 3.2c-1.7 0-2.6 1-4.6 1C5 4.2 3.5 6 3.5 8.8c0 2.6 1 4.8 1.8 7.2.8 2.4.9 6 2.8 6 1.7 0 1.4-4.6 3.9-4.6s2.2 4.6 3.9 4.6c1.9 0 2-3.6 2.8-6 .8-2.4 1.8-4.6 1.8-7.2 0-2.8-1.5-4.6-3.9-4.6-2 0-2.9-1-4.6-1z" transform="translate(7.4 5.6) scale(.7)"/></svg><div><b>Женя</b><span>studio</span></div></div><button class="theme" type="button" id="th" aria-label="Сменить тему"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button></div>'}
@@ -231,7 +251,7 @@ function vToday(){var d=new Date(),wd=["воскресенье","понедел�
  +'<div class="ring" role="img" aria-label="Написано '+n+' из '+g+'"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5eead4"/><stop offset="1" stop-color="#818cf8"/></linearGradient></defs><circle class="rt" cx="32" cy="32" r="27"/><circle class="rp" cx="32" cy="32" r="27" style="--o:'+(169.6*(1-pct)).toFixed(1)+'"/></svg><b>'+n+'</b><span>из '+g+'</span></div></section>'
  +'<div class="mini"><div><b>'+dueC+'</b><span>напомнить</span></div><div><b>'+rep+'</b><span>ответили</span></div><div><b>'+cl+'</b><span>клиенты</span></div><div><b class="in">'+fmt(mm.inc-mm.out)+'</b><span>прибыль, ₴</span></div></div>';
  if(c){var kind=kindSel[c.id]||kindOf(c),text=msgFor(c,kind,variant[c.id]);
-  var opts=[["first","Первое"],["follow","Напомнить"],["final","Последнее"],["price","Цена"]];
+  var opts=[["first","Первое"],["yes","После «да»"],["follow","Напомнить"],["price","Цена"]];
   h+='<section class="card next" id="nx"><div class="row" style="justify-content:space-between;align-items:center"><span class="mono">следующий</span><span class="pill'+(dueNow(c)?" warn":"")+'">'+(dueNow(c)?"пора напомнить":"в очереди "+qu.length)+'</span></div>'
   +'<h2 class="nm">'+esc(c.name)+'</h2><div class="meta">'+esc([c.city,c.address].filter(Boolean).join(", "))+'<br>'+esc(fmtPhone(c.phone))+'</div>'
   +'<div class="seg4" role="group" aria-label="Тип сообщения">'+opts.map(function(o){return'<button type="button" data-k="'+o[0]+'" aria-pressed="'+(kind===o[0])+'">'+o[1]+'</button>'}).join("")+'</div>'
@@ -256,27 +276,29 @@ function vContacts(){var fl=[["all","Все"],["new","Новые"],["due","На�
  var h='<div class="top"><div><div class="mono">база · '+S.contacts.length+'</div><h1>Контакты</h1></div><button class="btn sm p" data-act="add">+ Добавить</button></div>'
  +tilesHtml()+'<input id="q" type="search" placeholder="Поиск по названию, городу, номеру" value="'+esc(q)+'" aria-label="Поиск">'
  +'<div class="chips">'+fl.map(function(f){return'<button type="button" class="chip" data-f="'+f[0]+'" aria-pressed="'+(filter===f[0])+'">'+f[1]+'</button>'}).join("")+'</div>'+ctrlHtml()+'<div class="cnt" id="cnt"></div><div class="list" id="lst"></div>'
- +'<div class="card stack" style="margin-top:16px"><div><h3>Импорт контактов</h3><p class="hint">Файл leads.csv (name;phone;address;city;dental;slug). Дубли по номеру пропускаются. Если страница лежит в том же репозитории, новые контакты подтягиваются сами.</p></div><div class="row"><label class="btn" style="cursor:pointer">Выбрать файл CSV<input id="csv" type="file" accept=".csv,text/csv,text/plain" hidden></label><button class="btn" data-act="gh">Обновить из GitHub</button><button class="btn" data-act="exp">Экспорт CSV</button></div></div>';return h}
+ +'<div class="card stack" style="margin-top:16px"><div><h3>Импорт контактов</h3><p class="hint">Файл leads.csv (name;phone;address;city;dental;slug). Дубли по номеру пропускаются. Если страница лежит в том же репозитории, новые контакты подтягиваются сами.</p></div><div class="row"><label class="btn" style="cursor:pointer">Выбрать файл CSV<input id="csv" type="file" accept=".csv,.txt,.json,text/csv,application/json" hidden></label><button class="btn" data-act="gh">Обновить из GitHub</button><button class="btn" data-act="exp">Экспорт CSV</button></div><div class="field" style="margin-top:14px"><label for="paste">Добавить списком</label><textarea id="paste" rows="4" placeholder="Вставьте список (по одной клинике в строке) или выгрузку JSON/CSV из Google Maps scraper:\nНазва, 067 123 45 67\nНазва @instagram_name\nНазва, mail@clinic.ua"></textarea><input id="pcity" placeholder="Город (необязательно)" style="margin-top:8px"><button class="btn" data-act="paste" style="margin-top:8px">Добавить в базу</button></div></div>';return h}
 function cntBy(f){return S.contacts.filter(f).length}
 function tilesHtml(){var T=[["Всего",S.contacts.length,""],["Новые",cntBy(function(c){return c.status==="new"}),""],["Напомнить",cntBy(dueNow),"warn"],["В работе",cntBy(function(c){return["written","replied","shown"].indexOf(c.status)>-1}),""],["Ответили",cntBy(function(c){return c.status==="replied"}),"ok"],["Клиенты",cntBy(function(c){return c.status==="client"}),"ok"]];
  return'<div class="tiles">'+T.map(function(t){return'<div class="tile '+t[2]+'"><b>'+t[1]+'</b><span>'+t[0]+'</span></div>'}).join("")+'</div>'}
 function ctrlHtml(){var m={};S.contacts.forEach(function(c){if(c.city)m[c.city]=(m[c.city]||0)+1});var cs=Object.keys(m).sort(function(a,b){return m[b]-m[a]});
- var so=[["new","Сначала новые"],["old","Сначала старые"],["az","По алфавиту"],["city","По городу"]];
+ var so=[["prio","Самые перспективные"],["new","Сначала новые"],["old","Сначала старые"],["az","По алфавиту"],["city","По городу"]];
  return'<div class="flt"><select id="cityF" aria-label="Город"><option value="">Все города</option>'+cs.map(function(c){return'<option value="'+esc(c)+'"'+(c===cityF?" selected":"")+'>'+esc(c)+' ('+m[c]+')</option>'}).join("")+'</select><select id="sortF" aria-label="Сортировка">'+so.map(function(o){return'<option value="'+o[0]+'"'+(o[0]===sortF?" selected":"")+'>'+o[1]+'</option>'}).join("")+'</select></div>'
- +'<div class="chips"><button type="button" class="fchip" id="stF" aria-pressed="'+siteF+'">Слабкий сайт</button><button type="button" class="fchip" id="adrF" aria-pressed="'+addrF+'">С адресом</button><button type="button" class="fchip" id="rstF" aria-pressed="false">Сбросить фильтры</button></div>'}
-function sortList(a){var f={new:function(x,y){return(y.added||0)-(x.added||0)},old:function(x,y){return(x.added||0)-(y.added||0)},az:function(x,y){return x.name.localeCompare(y.name,"uk")},city:function(x,y){return(x.city||"").localeCompare(y.city||"","uk")||x.name.localeCompare(y.name,"uk")}}[sortF];if(f)a.sort(f)}
+ +'<div class="chips"><button type="button" class="fchip" id="nsF" aria-pressed="'+nsF+'">Без сайта</button><button type="button" class="fchip" id="stF" aria-pressed="'+siteF+'">Слабкий сайт</button><button type="button" class="fchip" id="adrF" aria-pressed="'+addrF+'">С адресом</button><button type="button" class="fchip" id="rstF" aria-pressed="false">Сбросить фильтры</button></div>'}
+function prio(c){var p=0;if(!c.site)p+=50;else if(c.audit)p+=35;else p+=5;if(c.rev!=null)p+=40-Math.min(40,c.rev/5);if(!c.phone)p-=10;if(c.social)p+=3;return p}
+function tag(c){var t=[c.audit?"Слабый сайт":c.site?"Есть сайт":"Без сайта"];if(c.rev!=null)t.push(c.rev+" отз.");return t.join(" · ")}
+function sortList(a){var f={prio:function(x,y){return prio(y)-prio(x)||(y.added||0)-(x.added||0)},new:function(x,y){return(y.added||0)-(x.added||0)},old:function(x,y){return(x.added||0)-(y.added||0)},az:function(x,y){return x.name.localeCompare(y.name,"uk")},city:function(x,y){return(x.city||"").localeCompare(y.city||"","uk")||x.name.localeCompare(y.name,"uk")}}[sortF];if(f)a.sort(f)}
 function exportCsv(){var t=S.contacts.map(function(c){return[c.name,c.phone,c.address||"",c.city||"",ST[c.status]||c.status,c.slug||""].map(function(x){return String(x).replace(/[;\r\n]+/g," ")}).join(";")}).join("\n");var a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+t],{type:"text/csv"}));a.download="contacts.csv";document.body.appendChild(a);a.click();a.remove();toast("Экспортировано: "+S.contacts.length)}
 function drawList(){var Q=q.trim().toLowerCase(),a=S.contacts.filter(function(c){
   if(filter==="due"&&!dueNow(c))return false;if(["new","written","replied","shown","client","declined"].indexOf(filter)>-1&&c.status!==filter)return false;
-  if(Q&&(c.name+" "+c.city+" "+c.phone).toLowerCase().indexOf(Q)<0)return false;if(cityF&&c.city!==cityF)return false;if(addrF&&!c.address)return false;if(siteF&&!c.audit)return false;return true});sortList(a);
- var h=a.slice(0,limit).map(function(c,i){return'<button type="button" class="item" data-id="'+c.id+'" style="--d:'+Math.min(i,10)*.03+'s"><b>'+esc(c.name)+'</b><span class="pill'+(dueNow(c)?" warn":(c.status==="client"?" ok":""))+'">'+(dueNow(c)?"напомнить":ST[c.status])+'</span><span class="meta">'+esc(c.city)+" · "+esc(fmtPhone(c.phone))+'</span><span></span>'+(c.address?'<span class="adr">'+esc(c.address)+'</span>':"")+'</button>'}).join("");
+  if(Q&&(c.name+" "+c.city+" "+c.phone).toLowerCase().indexOf(Q)<0)return false;if(cityF&&c.city!==cityF)return false;if(addrF&&!c.address)return false;if(siteF&&!c.audit)return false;if(nsF&&c.site)return false;return true});sortList(a);
+ var h=a.slice(0,limit).map(function(c,i){return'<button type="button" class="item" data-id="'+c.id+'" style="--d:'+Math.min(i,10)*.03+'s"><b>'+esc(c.name)+'</b><span class="pill'+(dueNow(c)?" warn":(c.status==="client"?" ok":""))+'">'+(dueNow(c)?"напомнить":ST[c.status])+'</span><span class="meta">'+esc(c.city)+" · "+esc(fmtPhone(c.phone))+'</span><span></span>'+'<span class="adr">'+esc((c.address?c.address+" · ":"")+tag(c))+'</span>'+'</button>'}).join("");
  if(a.length>limit)h+='<button type="button" class="btn sm" data-more="1" style="justify-self:center">Показать ещё ('+(a.length-limit)+')</button>';$("cnt").textContent="Найдено: "+a.length;
  $("lst").innerHTML=h||'<div class="empty">Ничего не найдено.</div>'}
-function bContacts(){drawList();$("cityF").onchange=function(){cityF=this.value;limit=60;drawList()};$("sortF").onchange=function(){sortF=this.value;drawList()};$("stF").onclick=function(){siteF=!siteF;this.setAttribute("aria-pressed",siteF);limit=60;drawList()};$("adrF").onclick=function(){addrF=!addrF;this.setAttribute("aria-pressed",addrF);limit=60;drawList()};$("rstF").onclick=function(){cityF="";sortF="new";addrF=false;siteF=false;filter="all";q="";limit=60;render()};
+function bContacts(){drawList();$("cityF").onchange=function(){cityF=this.value;limit=60;drawList()};$("sortF").onchange=function(){sortF=this.value;drawList()};$("nsF").onclick=function(){nsF=!nsF;this.setAttribute("aria-pressed",nsF);limit=60;drawList()};$("stF").onclick=function(){siteF=!siteF;this.setAttribute("aria-pressed",siteF);limit=60;drawList()};$("adrF").onclick=function(){addrF=!addrF;this.setAttribute("aria-pressed",addrF);limit=60;drawList()};$("rstF").onclick=function(){cityF="";sortF="prio";addrF=false;siteF=false;nsF=false;filter="all";q="";limit=60;render()};
  $("q").addEventListener("input",function(){q=this.value;drawList()});
  document.querySelector(".chips").addEventListener("click",function(e){var b=e.target.closest("[data-f]");if(!b)return;filter=b.dataset.f;document.querySelectorAll(".chip").forEach(function(x){x.setAttribute("aria-pressed",x.dataset.f===filter)});drawList()});
  $("lst").addEventListener("click",function(e){if(e.target.closest("[data-more]")){limit+=60;drawList();return}var b=e.target.closest("[data-id]");if(b)openContact(b.dataset.id)});
- $("view").onclick=function(e){var b=e.target.closest("[data-act]");if(!b)return;if(b.dataset.act==="add")addContact();if(b.dataset.act==="gh")ghSync(true);if(b.dataset.act==="exp")exportCsv()};
+ $("view").onclick=function(e){var b=e.target.closest("[data-act]");if(!b)return;if(b.dataset.act==="add")addContact();if(b.dataset.act==="gh")ghSync(true);if(b.dataset.act==="exp")exportCsv();if(b.dataset.act==="paste"){var pn=importCsv($("paste").value,S,$("pcity").value.trim());save();$("paste").value="";toast("Добавлено: "+pn+(pn?"":" (дубли и строки без контакта пропущены)"));render()}};
  $("csv").addEventListener("change",function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var n=importCsv(r.result);save();toast("Новых контактов: "+n);render()};r.readAsText(f)})}
 function ghSync(manual){fetch("leads.csv",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){if(t.indexOf(";")<0||/<html/i.test(t.slice(0,200)))throw 0;var n=importCsv(t);save();if(n||manual){toast(n?"Из GitHub новых: "+n:"Новых контактов нет")}if(n)render()}).catch(function(){if(manual)toast("GitHub недоступен отсюда. Импортируйте файл CSV")})}
 /* ---- аркуш ---- */
@@ -285,7 +307,7 @@ function closeSheet(){$("sheet").classList.remove("on");$("scrim").classList.rem
 $("scrim").addEventListener("click",closeSheet);
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeSheet()});
 function openContact(id){var c=S.contacts.find(function(x){return x.id===id});if(!c)return;
- var kinds=[["first","Первое"],["follow","Напомнить"],["final","Последнее"],["price","Цена"]],kind=kindOf(c);
+ var kinds=[["first","Первое"],["yes","После «да»"],["follow","Напомнить"],["final","Последнее"],["price","Цена"]],kind=kindOf(c);
  function body(){var text=msgFor(c,kind);
   return'<div class="stack"><div><div class="mono">'+esc(ST[c.status])+(c.stage?" · отправлено "+c.stage+" из 3":"")+'</div><h2 style="margin-top:6px;overflow-wrap:anywhere">'+esc(c.name)+'</h2><p class="meta">'+esc([c.city,c.address].filter(Boolean).join(", "))+'</p>'
   +'<p style="margin-top:6px">'+(c.phone?'<a href="tel:+'+digits(c.phone)+'" style="color:inherit">'+esc(fmtPhone(c.phone))+'</a>':esc(fmtPhone(c.phone)))+'</p>'+(c.audit?'<p class="meta" style="margin-top:6px">Сайт клініки: '+esc(c.audit)+'</p>':"")+'</div>'
@@ -340,7 +362,7 @@ function vMoney(){var m=dk().slice(0,7),mm=monthMoney(m);
 function bMoney(){$("mf").addEventListener("submit",function(e){e.preventDefault();var a=+$("am").value;if(!a)return;S.money.unshift({id:uid(),type:mtype,amount:a,cat:$("ct").value,note:$("mn").value.trim(),date:dk()});save();render();toast("Записано")});
  $("view").onclick=function(e){var b=e.target.closest("[data-t]");if(b){mtype=b.dataset.t;render();return}b=e.target.closest("[data-del]");if(b){S.money=S.money.filter(function(r){return r.id!==b.dataset.del});save();render()}}}
 /* ---- тексти й дані ---- */
-function vTexts(){var L=S.set.lang,T=S.tpl[L];var blocks=[["first","Первое сообщение"],["audit","Первое: слабкий сайт клиники"],["follow","Напоминание (шаблон для себя)"],["final","Последнее сообщение"],["price","Ответ про цену"]];
+function vTexts(){var L=S.set.lang,T=S.tpl[L];var blocks=[["first","Первое сообщение"],["audit","Первое: слабкий сайт клиники"],["yes","После ответа «да» (со ссылкой)"],["follow","Напоминание (шаблон для себя)"],["final","Последнее сообщение"],["price","Ответ про цену"]];
  var h='<div class="top"><div><div class="mono">шаблоны</div><h1>Тексты</h1></div></div><div class="stack"><div class="seg"><button type="button" data-l="uk" aria-pressed="'+(L==="uk")+'">Українська</button><button type="button" data-l="ru" aria-pressed="'+(L==="ru")+'">Русский</button></div>'
  +'<p class="hint">Переменные: {name} подставит название, {me} ваше имя, {price} цену сайта. Каждый вариант с новой строки, чередуются сами.</p>';
  blocks.forEach(function(b){h+='<label class="card"><span class="mono">'+b[1]+'</span><textarea data-tp="'+b[0]+'" style="margin-top:8px;min-height:150px">'+esc((T[b[0]]||[]).join("\n\n"))+'</textarea></label>'});
