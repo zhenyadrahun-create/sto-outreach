@@ -4,7 +4,7 @@ name;phone;address;city;dental;slug;social;email;site;audit
 Кого беремо: (1) без сайту, (2) зі слабким сайтом (перевіряємо: адаптація під телефон, https, онлайн-запис).
 Контакт: телефон АБО соцмережа АБО email. Для кожної клініки створюється sites/<slug>.html з шаблону.
 Змінні: CITY (через кому), BATCH (скільки міст з cities.txt за запуск, 0 = усі), SOURCE, DISTRICTS, MAX_REVIEWS, MAX_AUDIT, RESET."""
-import datetime, html, json, os, re, socket, sys, time, urllib.request, urllib.error, zlib
+import concurrent.futures as cf, csv, datetime, html, json, os, re, socket, sys, time, urllib.parse, urllib.request, urllib.error, zlib
 
 _gai = socket.getaddrinfo   # лише IPv4: на GitHub-раннерах IPv6 недоступний
 socket.getaddrinfo = lambda *a, **k: [x for x in _gai(*a, **k) if x[0] == socket.AF_INET] or _gai(*a, **k)
@@ -15,8 +15,9 @@ BATCH = int(ENV("BATCH") or 0)
 DISTRICTS = [d.strip() for d in (ENV("DISTRICTS") or "").split(",") if d.strip()]
 SOURCE = (ENV("SOURCE") or "osm").strip().lower()
 MAX_REVIEWS = int(ENV("MAX_REVIEWS") or 100)
-MAX_AUDIT = int(ENV("MAX_AUDIT") or 150)
+MAX_AUDIT = int(ENV("MAX_AUDIT") or 400)
 RESET = (ENV("RESET") or "false").lower() == "true"
+IMPORT = (ENV("IMPORT") or "").strip()   # шлях до виписки з Apify / іншого скрапера (JSON або CSV)
 OUT, TEMPLATE, SITES = ENV("OUT", "leads.csv"), "sites/dental-demo.html", "sites"
 KEY = ENV("GOOGLE_MAPS_API_KEY", "")
 SOCIAL = re.compile(r"(facebook|instagram|t\.me|linktr\.ee|taplink|olx|google\.com/maps|goo\.gl|youtube|tiktok)", re.I)
@@ -62,24 +63,56 @@ def fetch_site(url):
     """Повертає (кінцева_адреса, html) або кидає RuntimeError('open'/'blocked')."""
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; sto-outreach-audit/2.0)"})
     try:
-        with urllib.request.urlopen(req, timeout=8) as r:
+        with urllib.request.urlopen(req, timeout=6) as r:
             return r.geturl(), r.read(400000).decode("utf-8", "ignore")
     except urllib.error.HTTPError as e:
         raise RuntimeError("blocked" if e.code in (401, 403, 406, 429) else "open")
     except Exception:
         raise RuntimeError("open")
 
-def audit(url):
-    """None = не вдалося оцінити; [] = сайт нормальний; список = що не так."""
+MOBILE = re.compile(r"^380(39|50|63|66|67|68|73|91|92|93|94|95|96|97|98|99)")
+PH_RE = re.compile(r"(?:\+?38)?[\s(.-]*0(?:3\d|4\d|5\d|6\d|7\d|9\d)[\s).-]*\d{3}[\s.-]*\d{2}[\s.-]*\d{2}")
+BAD_MAIL = re.compile(r"(example\.|sentry|wixpress|\.png|\.jpe?g|\.svg|\.webp|\.gif|\.css|\.js$|@2x|u003e)", re.I)
+
+def extract(page):
+    """Дістає з HTML сайту: телефон (мобільний у пріоритеті), email, соцмережу."""
+    phones = [norm_phone(x) for x in re.findall(r'href=["\']tel:([^"\']+)', page, re.I)]
+    viber = re.findall(r'viber://[^"\']*?number=%?2?B?(\d{9,12})', page, re.I)
+    phones += [norm_phone(x) for x in viber]
+    text = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", page, flags=re.S | re.I)
+    text = re.sub(r"<[^>]+>", " ", text)
+    phones += [norm_phone(m) for m in PH_RE.findall(text)]
+    phones = [p for p in dict.fromkeys(phones) if p]
+    mob = [p for p in phones if MOBILE.match(p)]
+    mails = re.findall(r'mailto:([\w.+-]+@[\w-]+\.[\w.-]+)', page, re.I) + re.findall(r"[\w.+-]+@[\w-]+\.[a-z]{2,}", text, re.I)
+    mails = [m for m in mails if not BAD_MAIL.search(m)]
+    soc = ""
+    for pat in (r'https?://(?:www\.)?instagram\.com/([\w.]{2,30})/?', r'https?://(?:www\.)?facebook\.com/([\w.\-]{3,60})/?', r'https?://t\.me/([\w]{4,32})'):
+        for m in re.finditer(pat, page, re.I):
+            h = m.group(1)
+            if h.lower() in ("p", "reel", "explore", "sharer", "sharer.php", "share", "plugins", "tr", "dialog", "login", "pages", "groups", "events", "watch", "joinchat", "intent"): continue
+            soc = m.group(0).rstrip("/").replace("http://", "https://"); break
+        if soc: break
+    return {"phone": (mob or phones or [""])[0], "email": (mails or [""])[0].lower(), "social": soc}
+
+def inspect(url):
+    """issues: None = не вдалося оцінити, [] = сайт нормальний, список = що не так. info = знайдені контакти."""
     if not url.startswith("http"): url = "http://" + url
     try: final, page = fetch_site(url)
     except RuntimeError as e:
-        return None if str(e) == "blocked" else ["сайт не відкривається"]
+        return {"issues": None if str(e) == "blocked" else ["сайт не відкривається"], "info": {"phone": "", "email": "", "social": ""}}
     low, issues = page.lower(), []
     if not re.search(r"""name=["']viewport["']""", low): issues.append("не адаптований під телефон")
     if final.startswith("http://"): issues.append("без захищеного з’єднання (https)")
     if not BOOK.search(low): issues.append("немає онлайн-запису")
-    return issues
+    info = extract(page)
+    if not (info["phone"] or info["email"]):
+        for href in re.findall(r"""href=["']([^"'#]*(?:contact|kontakt|контакт)[^"']*)["']""", page, re.I)[:1]:
+            try:
+                info2 = extract(fetch_site(urllib.parse.urljoin(final, href))[1])
+                for k in info: info[k] = info[k] or info2[k]
+            except RuntimeError: pass
+    return {"issues": issues, "info": info}
 
 def google(city):
     if not KEY: sys.exit("Немає GOOGLE_MAPS_API_KEY. Виберіть source=osm.")
@@ -129,6 +162,35 @@ def osm(city):
                     "social": social_url(t), "email": clean(first(t.get("email"), t.get("contact:email")))})
     return out
 
+
+def load_import(path):
+    """Читає JSON/CSV-виписку (Apify Google Maps Scraper та схожі). Повертає {місто: [клініки]}."""
+    raw = open(path, encoding="utf-8-sig").read()
+    if raw.lstrip()[:1] in "[{":
+        data = json.loads(raw); rows = data if isinstance(data, list) else data.get("items", [data])
+    else:
+        rows = list(csv.DictReader(raw.splitlines(), delimiter=";" if raw.split("\n")[0].count(";") > raw.split("\n")[0].count(",") else ","))
+    def g(o, *keys):
+        for k in keys:
+            v = o.get(k)
+            if isinstance(v, list): v = v[0] if v else ""
+            if v is not None and str(v).strip(): return str(v).strip()
+        return ""
+    out = {}
+    for o in rows:
+        o = {str(k).lower(): v for k, v in (o or {}).items()}
+        name = g(o, "title", "name")
+        if not name: continue
+        site = g(o, "website", "site"); soc = g(o, "instagrams/0", "instagram", "instagrams", "facebooks/0", "facebook", "facebooks", "telegrams/0")
+        if site and SOCIAL.search(site):
+            soc = soc or site; site = ""
+        try: rev = int(float(g(o, "reviewscount", "reviews"))) if g(o, "reviewscount", "reviews") else None
+        except ValueError: rev = None
+        city = g(o, "city") or (CITIES[0] if CITIES else "Україна")
+        out.setdefault(city, []).append({"name": clean(name), "phone": norm_phone(g(o, "phone", "phoneunformatted", "phones/0")), "addr": clean(g(o, "address", "street")),
+                                          "site": site, "social": clean(soc), "email": clean(g(o, "emails/0", "email", "emails")).lower(), "reviews": rev})
+    return out
+
 def make_site(tpl, name, city, ph, addr, slug):
     conf = 'var C={name:%s,city:%s,tel:%s,addr:%s,hours:"Пн–Пт 9:00–20:00"};' % tuple(
         json.dumps(x, ensure_ascii=False).replace("</", "<\\/") for x in (name, city, ("+" + ph) if ph else "", addr or city))
@@ -137,6 +199,7 @@ def make_site(tpl, name, city, ph, addr, slug):
     e = html.escape; title = "%s — запис онлайн" % name
     og = ('<title>%s</title>\n<meta property="og:title" content="%s">\n<meta property="og:description" content="Запис на прийом онлайн: лікування, гігієна, імпланти, елайнери. %s">\n<meta property="og:type" content="website">' % (e(title), e(title), e(city)))
     page = page.replace("<title>Стоматологія</title>", og, 1)
+    page = page.replace("</head>", "<style>.stats{display:none}</style></head>", 1)  # вигадані цифри не показуємо на сторінках конкретних клінік
     os.makedirs(SITES, exist_ok=True)
     open(os.path.join(SITES, slug + ".html"), "w", encoding="utf-8").write(page)
     return True
@@ -154,9 +217,14 @@ def row_key(p):
     return ph[-9:] if ph else "u:" + (p[5] if len(p) > 5 else p[0])
 
 def main():
-    cities = pick_cities()
-    if not cities: sys.exit("Не вказано місто (CITY) і немає cities.txt")
-    print("Міста в цьому запуску: %s" % ", ".join(cities))
+    groups = None
+    if IMPORT:
+        groups = load_import(IMPORT); cities = list(groups)
+        print("Імпорт з %s: %d клінік у %d містах" % (IMPORT, sum(map(len, groups.values())), len(cities)))
+    else:
+        cities = pick_cities()
+        if not cities: sys.exit("Не вказано місто (CITY) і немає cities.txt")
+        print("Міста в цьому запуску: %s" % ", ".join(cities))
     existing, rows = set(), []
     if os.path.exists(OUT) and not RESET:
         for line in open(OUT, encoding="utf-8").read().splitlines():
@@ -164,27 +232,37 @@ def main():
             if len(p) >= 2 and p[0] != "name": existing.add(row_key(p)); rows.append(line)
     tpl = open(TEMPLATE, encoding="utf-8").read() if os.path.exists(TEMPLATE) else None
     if tpl is None: print("УВАГА: немає %s, окремі сторінки не створюються" % TEMPLATE)
-    new = pages = weak = nosite = skipped = audits = 0
+    new = pages = weak = nosite = skipped = audits = enriched = 0
     for i, city in enumerate(cities):
-        if i: time.sleep(10)
-        for c in (google(city) if SOURCE == "google" else osm(city)):
-            if not (c["phone"] or c["social"] or c["email"]): skipped += 1; continue
+        if i and not IMPORT: time.sleep(10)
+        items = groups[city] if groups is not None else (google(city) if SOURCE == "google" else osm(city))
+        if IMPORT: items = [c for c in items if c.get("reviews") is None or c["reviews"] <= MAX_REVIEWS]
+        todo = [c for c in items if has_real_site(c["site"])][:max(0, MAX_AUDIT - audits)]
+        audits += len(todo)
+        with cf.ThreadPoolExecutor(8) as ex: res = dict(zip(map(id, todo), ex.map(lambda c: inspect(c["site"]), todo)))
+        print("%s: знайдено %d, з сайтом %d, з телефоном у OSM %d" % (city, len(items), sum(1 for c in items if has_real_site(c["site"])), sum(1 for c in items if c["phone"])))
+        for c in items:
             real = has_real_site(c["site"]); note = ""
             if real:
-                if audits >= MAX_AUDIT: continue
-                audits += 1; res = audit(c["site"])
-                if not res: continue
-                note = clean(", ".join(res)); weak += 1
+                r = res.get(id(c))
+                if not r or not r["issues"]: continue
+                for k in ("phone", "email", "social"):
+                    if not c[k] and r["info"][k]: c[k] = r["info"][k]; enriched += 1
+                note = clean(", ".join(r["issues"]))
+            if not (c["phone"] or c["social"] or c["email"]): skipped += 1; continue
+            if real: weak += 1
             else: nosite += 1
             slug = slugify(city, c["name"], c["phone"], c["addr"])
             key = c["phone"][-9:] if c["phone"] else "u:" + slug
-            if key in existing: continue
+            nkey = ("n:%s|%s|%s" % (c["name"], city, c["addr"])).lower() if c["addr"] else ""
+            if key in existing or (nkey and nkey in existing): continue
             existing.add(key)
+            if nkey: existing.add(nkey)
             ok = tpl is not None and make_site(tpl, c["name"], city, c["phone"], c["addr"], slug)
             pages += bool(ok)
             rows.append(";".join(map(clean, [c["name"], c["phone"], c["addr"], city, "dental", slug if ok else "", c["social"], c["email"], c["site"] if real else "", note]))); new += 1
     open(OUT, "w", encoding="utf-8", newline="\n").write("\n".join(rows) + ("\n" if rows else ""))
-    msg = "Нових: %d (без сайту: %d, зі слабким сайтом: %d), сторінок створено: %d, без жодного контакту пропущено: %d. Усього в leads.csv: %d." % (new, nosite, weak, pages, skipped, len(rows))
+    msg = "Нових: %d (без сайту: %d, зі слабким сайтом: %d, контактів знайдено на сайтах: %d), сторінок створено: %d, без жодного контакту пропущено: %d. Усього в leads.csv: %d." % (new, nosite, weak, enriched, pages, skipped, len(rows))
     print(msg)
     if ENV("GITHUB_STEP_SUMMARY"): open(ENV("GITHUB_STEP_SUMMARY"), "a").write(msg + "\n")
 
