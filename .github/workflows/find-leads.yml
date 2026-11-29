@@ -17,6 +17,14 @@ on:
         type: choice
         options: [osm, google]
         default: osm
+      import_path:
+        description: "Файл виписки з Apify, наприклад import/apify.json (порожньо = звичайний пошук)"
+        required: false
+        default: ""
+      max_reviews:
+        description: "Для імпорту: максимум відгуків (менші клініки = легші клієнти)"
+        required: false
+        default: "80"
       reset:
         description: "Почати базу з нуля"
         type: boolean
@@ -40,6 +48,8 @@ jobs:
           CITY: ${{ inputs.city }}
           BATCH: ${{ inputs.batch || '8' }}
           SOURCE: ${{ inputs.source || 'osm' }}
+          IMPORT: ${{ inputs.import_path }}
+          MAX_REVIEWS: ${{ inputs.max_reviews || '80' }}
           RESET: ${{ inputs.reset || 'false' }}
           GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY }}
         run: python scripts/find_leads.py
