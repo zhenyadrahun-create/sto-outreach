@@ -47,7 +47,7 @@ label.f{display:block;margin-bottom:14px}label.f>span{display:block;font:500 12p
 <section id="login"><div class="lg-l"><div class="logo"><i></i>Адмін</div><b>Керуйте<br>сайтом<br>клініки</b><p>Заявки, ціни, лікарі та фото в одному місці. Без програмістів.</p></div>
 <div class="lg-r"><form class="lg-c" id="lf"><h1>Вхід</h1><p>Введіть адресу бекенду та пароль адміністратора.</p>
 <label class="f"><span>Адреса бекенду (Apps Script)</span><input id="api" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" required></label>
-<label class="f"><span>Пароль</span><input id="pw" type="password" autocomplete="current-password" required></label><div class="err" id="le" role="alert"></div><button class="btn a" id="lb" type="submit" style="width:100%">Увійти</button></form></div></section>
+<label class="f"><span>Пароль</span><input id="pw" type="password" autocomplete="current-password" required></label><div class="err" id="le" role="alert"></div><button class="btn a" id="lb" type="submit" style="width:100%">Увійти</button><button class="btn o" id="demo" type="button" style="width:100%;margin-top:10px">Спробувати демо (без Google)</button><p class="help" style="margin:12px 0 0;font-size:13px">Демо: усе працює в цьому браузері, пароль не потрібен. Щоб побачити зв’язок із сайтом, відкрийте сайт із <b>?api=demo</b> у тому ж браузері.</p></form></div></section>
 
 <div id="shell" hidden><aside class="side"><div class="logo"><i></i>Адмін</div><nav class="nav" id="nav"></nav><div class="bt"><a class="btn sm" id="site" target="_blank" rel="noopener" href="#">Відкрити сайт</a><button class="btn sm" id="out">Вийти</button></div></aside>
 <div class="main"><header class="top"><h1 id="vt"></h1><div class="sv"><span class="dirty" id="dirty">Є незбережені зміни</span><button class="btn a" id="save" disabled>Зберегти</button></div></header><div id="view" class="vw"></div></div></div>
@@ -62,25 +62,39 @@ const ST={new:"Нова",confirmed:"Підтверджено",done:"Викона
 const S={api:localStorage.getItem("api")||new URLSearchParams(location.search).get("api")||"",pass:sessionStorage.getItem("pass")||"",c:null,orig:"",bk:[],view:"ov",f:"new",q:"",seen:null,site:localStorage.getItem("site")||""};
 function toast(t,k){const e=document.createElement("div");e.className="toast "+(k||"");e.textContent=t;$("#toasts").appendChild(e);setTimeout(()=>{e.style.transition="opacity .4s";e.style.opacity=0;setTimeout(()=>e.remove(),400)},3800)}
 const ERR={setup:"У файлі Code.gs не змінено пароль ADMIN_PASSWORD.",bad:"Невірний пароль.",locked:"Забагато спроб. Зачекайте 10 хвилин.",toolarge:"Забагато даних. Видаліть зайве.",size:"Фото завелике.",type:"Дозволені формати: JPG, PNG, WebP."};
-async function call(action,p){const r=await fetch(S.api,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({action,pass:S.pass},p||{}))});if(!r.ok)throw new Error("net");return r.json()}
+async function call(action,p){if(S.api==="demo")return dmCall(action,p);const r=await fetch(S.api,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({action,pass:S.pass},p||{}))});if(!r.ok)throw new Error("net");return r.json()}
 const get=(o,p)=>p.split(".").reduce((a,k)=>a==null?a:a[k],o);const setp=(o,p,v)=>{const k=p.split(".");const l=k.pop();k.reduce((a,x)=>a[x],o)[l]=v};
 const dirty=()=>S.c&&JSON.stringify(S.c)!==S.orig;
 function mark(){const d=dirty();$("#dirty").classList.toggle("on",!!d);$("#save").disabled=!d;$("#save").textContent=d?"Зберегти зміни":"Все збережено"}
 /* ---- вхід ---- */
+/* ---- демо-режим (без Google): дані лежать у localStorage цього браузера ---- */
+const DEMO_C={v:1,settings:{name:"",city:"",tel:"",addr:"",hours:"",accent:"2c4bff"},services:[{t:"Лікування карієсу",d:"Сучасні матеріали, місцева анестезія, зазвичай одне-два відвідування.",p:"від 1 200 грн"},{t:"Професійна гігієна",d:"Ультразвук, Air Flow, полірування та поради з догляду вдома.",p:"від 1 500 грн"},{t:"Відбілювання",d:"Безпечна процедура після огляду та консультації лікаря.",p:"від 4 500 грн"},{t:"Імплантація",d:"3D-знімок, чіткий план лікування та гарантія на роботу.",p:"від 18 000 грн"}],prices:[{c:"Терапія",items:[{n:"Консультація",d:"огляд і план лікування",p:"безкоштовно"},{n:"Лікування карієсу",d:"одна поверхня",p:"від 1 200 грн"}]},{c:"Гігієна",items:[{n:"Професійна гігієна",d:"ультразвук і Air Flow",p:"від 1 500 грн"}]}],doctors:[{n:"Ім’я Прізвище",r:"Терапевт",e:"Стаж 12 років",photo:""},{n:"Ім’я Прізвище",r:"Хірург-імплантолог",e:"Стаж 15 років",photo:""},{n:"Ім’я Прізвище",r:"Ортодонт",e:"Стаж 9 років",photo:""}],photos:{about:"",g1:"",g2:"",g3:"",g4:""}};
+const dmL=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+function dmSeed(){if(localStorage.getItem("dm_bk")!==null)return;const n=Date.now(),iso=x=>new Date(n+x*86400000).toISOString().slice(0,10);localStorage.setItem("dm_bk",JSON.stringify([{id:"d1",created:new Date(n-86400000*2).toISOString(),name:"Олена Петренко",phone:"+380671112233",date:iso(2),time:"10:30",status:"done",note:""},{id:"d2",created:new Date(n-3600000*5).toISOString(),name:"Андрій Мельник",phone:"+380501234567",date:iso(1),time:"15:00",status:"confirmed",note:"Просив нагадати за день"},{id:"d3",created:new Date(n-60000*25).toISOString(),name:"Марія Коваль",phone:"+380931112200",date:iso(3),time:"12:00",status:"new",note:""}]))}
+async function dmCall(a,p){const B=dmL("dm_bk",[]),sv=()=>localStorage.setItem("dm_bk",JSON.stringify(B)),f=id=>B.find(x=>x.id===id);
+ if(a==="login")return{ok:true};if(a==="bookings")return{ok:true,bookings:B.slice().reverse()};
+ if(a==="status"){const b=f(p.id);if(!b)return{ok:false,error:"notfound"};b.status=p.status;sv();return{ok:true}}
+ if(a==="note"){const b=f(p.id);if(!b)return{ok:false};b.note=p.note;sv();return{ok:true}}
+ if(a==="delete"){const i=B.findIndex(x=>x.id===p.id);if(i<0)return{ok:false};B.splice(i,1);sv();return{ok:true}}
+ if(a==="save"){try{localStorage.setItem("dm_content",JSON.stringify(p.content))}catch(e){return{ok:false,error:"toolarge"}}return{ok:true,content:p.content}}
+ if(a==="upload")return{ok:true,url:"data:image/jpeg;base64,"+p.data};return{ok:false,error:"action"}}
+$("#demo").onclick=async()=>{S.api="demo";S.pass="demo";localStorage.setItem("api","demo");sessionStorage.setItem("pass","demo");dmSeed();await boot()};
+
 $("#api").value=S.api;
 $("#lf").addEventListener("submit",async e=>{e.preventDefault();const b=$("#lb");S.api=$("#api").value.trim();S.pass=$("#pw").value;$("#le").textContent="";
- if(!/^https:\/\/|^http:\/\/localhost/.test(S.api)){$("#le").textContent="Адреса має починатися з https://";return}
+ if(S.api!=="demo"&&!/^https:\/\/|^http:\/\/localhost/.test(S.api)){$("#le").textContent="Адреса має починатися з https://";return}
  b.disabled=true;b.textContent="Перевіряємо…";
  try{const r=await call("login");if(!r.ok){$("#le").textContent=ERR[r.error]||"Помилка входу";b.disabled=false;b.textContent="Увійти";return}
   localStorage.setItem("api",S.api);sessionStorage.setItem("pass",S.pass);await boot()}catch(x){$("#le").textContent="Не вдалося зв’язатися з бекендом. Перевірте адресу.";b.disabled=false;b.textContent="Увійти"}});
-async function boot(){const r=await fetch(S.api+(S.api.includes("?")?"&":"?")+"action=content").then(r=>r.json());S.c=r.content;S.orig=JSON.stringify(S.c);await loadBk(true);
- $("#login").hidden=true;$("#shell").hidden=false;buildNav();show("ov");$("#site").href=S.site||"#";setInterval(()=>{if(!document.hidden)loadBk(false)},45000)}
+async function boot(){const r=S.api==="demo"?{content:dmL("dm_content",DEMO_C)}:await fetch(S.api+(S.api.includes("?")?"&":"?")+"action=content").then(r=>r.json());S.c=r.content;S.orig=JSON.stringify(S.c);await loadBk(true);
+ $("#login").hidden=true;$("#shell").hidden=false;buildNav();show("ov");$("#site").href=S.api==="demo"?demoSite():(S.site||"#");setInterval(()=>{if(!document.hidden)loadBk(false)},45000)}
 async function loadBk(first){try{const r=await call("bookings");if(!r.ok)return;const ids=new Set(r.bookings.map(b=>b.id));
   if(!first&&S.seen){const n=r.bookings.filter(b=>!S.seen.has(b.id)&&b.status==="new").length;if(n)toast(n===1?"Нова заявка!":"Нових заявок: "+n,"new")}
   S.seen=ids;S.bk=r.bookings;buildNav();if(!first&&(S.view==="ov"||S.view==="bk"))render()}catch(e){}}
 $("#out").onclick=()=>{sessionStorage.removeItem("pass");location.reload()};
 window.addEventListener("beforeunload",e=>{if(dirty()){e.preventDefault();e.returnValue=""}});
 /* ---- навігація ---- */
+const demoSite=()=>location.origin+location.pathname.replace(/admin\/admin\.html$/,"sites/dental-demo.html").replace(/[^\/]*$/,m=>m)+"?api=demo&n=Family%20Dental&city=%D0%9B%D1%8C%D0%B2%D1%96%D0%B2&tel=%2B380322610287";
 const nNew=()=>S.bk.filter(b=>b.status==="new").length;
 function buildNav(){$("#nav").innerHTML=VIEWS.map(v=>'<button data-v="'+v[0]+'" class="'+(S.view===v[0]?"on":"")+'"><svg viewBox="0 0 24 24">'+IC[v[0]]+"</svg>"+(v[0]==="st"?"Налашт.":v[1])+(v[0]==="bk"&&nNew()?'<span class="bd">'+nNew()+"</span>":"")+"</button>").join("")}
 $("#nav").onclick=e=>{const b=e.target.closest("[data-v]");if(b)show(b.dataset.v)};
@@ -98,7 +112,7 @@ const VW={
  ov(){const t=new Date().toISOString().slice(0,10);const today=S.bk.filter(b=>String(b.created).slice(0,10)===t).length;
   return'<div class="tiles"><div class="tile hot"><b data-count="'+nNew()+'">0</b><span>НОВІ ЗАЯВКИ</span></div><div class="tile"><b data-count="'+S.bk.filter(b=>b.status==="confirmed").length+'">0</b><span>ПІДТВЕРДЖЕНО</span></div><div class="tile"><b data-count="'+today+'">0</b><span>СЬОГОДНІ</span></div><div class="tile"><b data-count="'+S.bk.length+'">0</b><span>УСЬОГО ЗАЯВОК</span></div></div>'
   +'<div class="card"><div class="hh"><h2>Останні заявки</h2>'+btn("go:bk","Усі заявки")+"</div>"+(S.bk.length?'<div class="bk">'+S.bk.slice(0,4).map(bkItem).join("")+"</div>":'<div class="empty">Заявок поки немає. Вони з’являться тут, щойно пацієнт запишеться на сайті.</div>')+"</div>"
-  +'<div class="tip"><h2>Як це працює</h2><p>Змінюйте ціни, лікарів і фото у вкладках зліва. Натисніть «Зберегти зміни», і сайт оновиться за кілька секунд.</p></div>'},
+  +(S.api==="demo"?'<div class="tip" style="margin-bottom:14px;background:#2c4bff"><h2>Демо-режим</h2><p style="color:#dfe5ff">Дані зберігаються лише в цьому браузері. <a href="'+esc(demoSite())+'" target="_blank" rel="noopener" style="color:#fff;font-weight:700">Відкрийте сайт</a> у цьому ж браузері: заявка з сайту з’явиться тут, а зміни цін і фото ви побачите на сайті.</p></div>':"")+'<div class="tip"><h2>Як це працює</h2><p>Змінюйте ціни, лікарів і фото у вкладках зліва. Натисніть «Зберегти зміни», і сайт оновиться за кілька секунд.</p></div>'},
  bk(){const f=S.f,q=S.q.toLowerCase();let L=S.bk.filter(b=>(f==="all"||b.status===f)&&(!q||(b.name+" "+b.phone).toLowerCase().includes(q)));
   const ch=[["new","Нові"],["confirmed","Підтверджені"],["done","Виконані"],["cancelled","Скасовані"],["all","Усі"]].map(c=>'<button type="button" class="chip '+(f===c[0]?"on":"")+'" data-f="'+c[0]+'">'+c[1]+"<i>"+(c[0]==="all"?S.bk.length:S.bk.filter(b=>b.status===c[0]).length)+"</i></button>").join("");
   return'<div class="chips">'+ch+'</div><label class="f"><input id="bq" type="search" placeholder="Пошук за ім’ям або телефоном" value="'+esc(S.q)+'"></label>'+(L.length?'<div class="bk">'+L.map(bkItem).join("")+"</div>":'<div class="empty">Тут поки порожньо.</div>')},
@@ -130,7 +144,7 @@ $("#view").addEventListener("click",async e=>{
  else if(p[0]==="delitem"){c.prices[+p[1]].items.splice(+p[2],1)}
  else if(p[0]==="clr"){setp(c,p[1],"")}
  render()});
-async function shrink(f){return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),w=Math.round(im.width*k),h=Math.round(im.height*k),cv=document.createElement("canvas");cv.width=w;cv.height=h;cv.getContext("2d").drawImage(im,0,0,w,h);cv.toBlob(b=>{URL.revokeObjectURL(u);const fr=new FileReader();fr.onload=()=>res(fr.result.split(",")[1]);fr.readAsDataURL(b)},"image/jpeg",.82)};im.onerror=()=>rej(new Error("img"));im.src=u})}
+async function shrink(f){return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,(S.api==="demo"?900:1600)/Math.max(im.width,im.height)),w=Math.round(im.width*k),h=Math.round(im.height*k),cv=document.createElement("canvas");cv.width=w;cv.height=h;cv.getContext("2d").drawImage(im,0,0,w,h);cv.toBlob(b=>{URL.revokeObjectURL(u);const fr=new FileReader();fr.onload=()=>res(fr.result.split(",")[1]);fr.readAsDataURL(b)},"image/jpeg",.82)};im.onerror=()=>rej(new Error("img"));im.src=u})}
 function pick(box){const fi=document.createElement("input");fi.type="file";fi.accept="image/jpeg,image/png,image/webp";fi.onchange=async()=>{const f=fi.files[0];if(!f)return;box.classList.add("ld");
  try{const data=await shrink(f);const r=await call("upload",{mime:"image/jpeg",data});if(r.ok){setp(S.c,box.dataset.up,r.url);render();toast("Фото завантажено. Не забудьте зберегти зміни.","ok")}else{toast(ERR[r.error]||"Не вдалося завантажити фото","bad");box.classList.remove("ld")}}catch(e){toast("Не вдалося обробити фото","bad");box.classList.remove("ld")}};fi.click()}
 $("#save").onclick=async()=>{const b=$("#save");b.disabled=true;b.textContent="Зберігаємо…";try{const r=await call("save",{content:S.c});if(r.ok){S.c=r.content;S.orig=JSON.stringify(S.c);render();toast("Збережено. Сайт оновиться за кілька секунд.","ok")}else{toast(ERR[r.error]||"Не вдалося зберегти","bad");mark()}}catch(e){toast("Немає зв’язку з бекендом","bad");mark()}};
