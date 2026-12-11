@@ -17,6 +17,7 @@ SOURCE = (ENV("SOURCE") or "osm").strip().lower()
 MAX_REVIEWS = int(ENV("MAX_REVIEWS") or 100)
 MAX_AUDIT = int(ENV("MAX_AUDIT") or 400)
 RESET = (ENV("RESET") or "false").lower() == "true"
+APIFY_DATASET = (ENV("APIFY_DATASET") or "").strip(); APIFY_TOKEN = ENV("APIFY_TOKEN", ""); APIFY_BASE = ENV("APIFY_BASE", "https://api.apify.com")
 IMPORT = (ENV("IMPORT") or "").strip()   # шлях до виписки з Apify / іншого скрапера (JSON або CSV)
 OUT, TEMPLATE, SITES = ENV("OUT", "leads.csv"), "sites/dental-demo.html", "sites"
 KEY = ENV("GOOGLE_MAPS_API_KEY", "")
@@ -191,18 +192,35 @@ def load_import(path):
                                           "site": site, "social": clean(soc), "email": clean(g(o, "emails/0", "email", "emails")).lower(), "reviews": rev})
     return out
 
-def make_site(tpl, name, city, ph, addr, slug):
-    conf = 'var C={name:%s,city:%s,tel:%s,addr:%s,hours:"Пн–Пт 9:00–20:00"};' % tuple(
-        json.dumps(x, ensure_ascii=False).replace("</", "<\\/") for x in (name, city, ("+" + ph) if ph else "", addr or city))
-    page, n = re.subn(r'var C=\{name:"[^"]*",city:"[^"]*",tel:"[^"]*",addr:"[^"]*",hours:"[^"]*"\};', lambda m: conf, tpl, count=1)
+STUB_MODE = (ENV("STUB") or "1") != "0"   # 1 = тонка сторінка, що підвантажує актуальний шаблон (оновлюється сама)
+C_RE = re.compile(r'var C=\{name:"[^"]*",city:"[^"]*",tel:"[^"]*",addr:"[^"]*",hours:"[^"]*"\};')
+
+def conf_stmt(name, city, tel, addr, hours):
+    vals = [json.dumps(x, ensure_ascii=False).replace("</", "<\\/") for x in (name, city, tel, addr or city, hours or "Пн–Пт 9:00–20:00")]
+    return 'var C={name:%s,city:%s,tel:%s,addr:%s,hours:%s};' % tuple(vals)
+
+def stub_page(name, city, tel, addr, hours):
+    e = html.escape; title = "%s — запис онлайн" % name
+    og = ('<title>%s</title>\n<meta property="og:title" content="%s">\n<meta property="og:description" content="Запис на прийом онлайн: лікування, гігієна, імпланти, елайнери. %s">\n<meta property="og:type" content="website">' % (e(title), e(title), e(city)))
+    js = ('var CONF=%s;\nfetch("dental-demo.html",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){'
+          't=t.replace(/var C=\\{name:"[^"]*",city:"[^"]*",tel:"[^"]*",addr:"[^"]*",hours:"[^"]*"\\};/,function(){return CONF});'
+          'document.open();document.write(t);document.close()}).catch(function(){document.body.textContent="Не вдалося завантажити сайт. Оновіть сторінку."});'
+          % json.dumps(conf_stmt(name, city, tel, addr, hours)))
+    return ('<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">\n'
+            + og + '\n<style>html{background:#e8e9eb}</style></head><body><noscript>Для перегляду сайту потрібен JavaScript.</noscript>\n<script>' + js + '</script></body></html>\n')
+
+def make_site(tpl, name, city, ph, addr, slug, hours=""):
+    tel = ("+" + ph) if ph else ""
+    os.makedirs(SITES, exist_ok=True)
+    if STUB_MODE:
+        open(os.path.join(SITES, slug + ".html"), "w", encoding="utf-8").write(stub_page(name, city, tel, addr, hours)); return True
+    if not tpl: return False
+    page, n = C_RE.subn(lambda m: conf_stmt(name, city, tel, addr, hours), tpl, count=1)
     if not n: return False
     e = html.escape; title = "%s — запис онлайн" % name
     og = ('<title>%s</title>\n<meta property="og:title" content="%s">\n<meta property="og:description" content="Запис на прийом онлайн: лікування, гігієна, імпланти, елайнери. %s">\n<meta property="og:type" content="website">' % (e(title), e(title), e(city)))
     page = page.replace("<title>Стоматологія</title>", og, 1)
-    page = page.replace("</head>", "<style>.stats{display:none}</style></head>", 1)  # вигадані цифри не показуємо на сторінках конкретних клінік
-    os.makedirs(SITES, exist_ok=True)
-    open(os.path.join(SITES, slug + ".html"), "w", encoding="utf-8").write(page)
-    return True
+    open(os.path.join(SITES, slug + ".html"), "w", encoding="utf-8").write(page); return True
 
 def pick_cities():
     if CITIES: return CITIES
@@ -216,7 +234,21 @@ def row_key(p):
     ph = norm_phone(p[1]) if len(p) > 1 else ""
     return ph[-9:] if ph else "u:" + (p[5] if len(p) > 5 else p[0])
 
+def fetch_apify(ds):
+    """Завантажує результати запуску Apify за Dataset ID (потрібен токен у secrets: APIFY_TOKEN)."""
+    if not APIFY_TOKEN: sys.exit("Немає APIFY_TOKEN у Settings > Secrets (Personal API token з Apify).")
+    url = "%s/v2/datasets/%s/items?format=json&clean=true" % (APIFY_BASE, urllib.parse.quote(ds))
+    req = urllib.request.Request(url, headers={"Authorization": "Bearer " + APIFY_TOKEN, "User-Agent": "sto-outreach-leadfinder/3.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r: data = r.read()
+    except Exception as e:
+        sys.exit("Не вдалося завантажити дані з Apify: %s" % e)
+    os.makedirs("import", exist_ok=True); path = "import/apify-auto.json"
+    open(path, "wb").write(data); print("Apify: завантажено %d байт" % len(data)); return path
+
 def main():
+    global IMPORT
+    if APIFY_DATASET: IMPORT = fetch_apify(APIFY_DATASET)
     groups = None
     if IMPORT:
         groups = load_import(IMPORT); cities = list(groups)
@@ -231,7 +263,7 @@ def main():
             p = line.split(";")
             if len(p) >= 2 and p[0] != "name": existing.add(row_key(p)); rows.append(line)
     tpl = open(TEMPLATE, encoding="utf-8").read() if os.path.exists(TEMPLATE) else None
-    if tpl is None: print("УВАГА: немає %s, окремі сторінки не створюються" % TEMPLATE)
+    if tpl is None and not STUB_MODE: print("УВАГА: немає %s, окремі сторінки не створюються" % TEMPLATE)
     new = pages = weak = nosite = skipped = audits = enriched = 0
     for i, city in enumerate(cities):
         if i and not IMPORT: time.sleep(10)
@@ -258,7 +290,7 @@ def main():
             if key in existing or (nkey and nkey in existing): continue
             existing.add(key)
             if nkey: existing.add(nkey)
-            ok = tpl is not None and make_site(tpl, c["name"], city, c["phone"], c["addr"], slug)
+            ok = make_site(tpl, c["name"], city, c["phone"], c["addr"], slug)
             pages += bool(ok)
             rows.append(";".join(map(clean, [c["name"], c["phone"], c["addr"], city, "dental", slug if ok else "", c["social"], c["email"], c["site"] if real else "", note]))); new += 1
     open(OUT, "w", encoding="utf-8", newline="\n").write("\n".join(rows) + ("\n" if rows else ""))
