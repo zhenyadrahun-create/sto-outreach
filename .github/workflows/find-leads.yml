@@ -21,6 +21,10 @@ on:
         description: "Файл виписки з Apify, наприклад import/apify.json (порожньо = звичайний пошук)"
         required: false
         default: ""
+      apify_dataset:
+        description: "ID результату Apify (Dataset ID): завантажити клініки автоматично, без ручного експорту"
+        required: false
+        default: ""
       max_reviews:
         description: "Для імпорту: максимум відгуків (менші клініки = легші клієнти)"
         required: false
@@ -49,6 +53,8 @@ jobs:
           BATCH: ${{ inputs.batch || '8' }}
           SOURCE: ${{ inputs.source || 'osm' }}
           IMPORT: ${{ inputs.import_path }}
+          APIFY_DATASET: ${{ inputs.apify_dataset }}
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
           MAX_REVIEWS: ${{ inputs.max_reviews || '80' }}
           RESET: ${{ inputs.reset || 'false' }}
           GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY }}
